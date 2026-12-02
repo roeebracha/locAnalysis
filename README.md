@@ -13,7 +13,7 @@ Session notes, decisions, the meeting runbook and open items: [`docs/SESSION_202
 |---|---|
 | CCTV footage | Real security-camera clips: Önal & Dandıl, *Video Dataset for Safe and Unsafe Behaviours* (Mendeley Data, DOI 10.17632/xjmtb22pff.1), CC BY 4.0 |
 | People detection, tracking, zones, people count | Real: YOLO26 + ByteTrack, run on the clips (`pipeline/vision/detect.py`) |
-| Speech recognition | Real: faster-whisper, run locally on the radio audio, one pass per channel (`pipeline/audio/asr.py`) |
+| Speech recognition | Real: faster-whisper, run locally on the radio audio. Each transmission is found from the signal (carrier/squelch) and decoded on its own (`pipeline/audio/asr.py`) |
 | Radio parsing and rules engine | Real: deterministic parser + rules (`pipeline/fusion/fuse.py`) |
 | Chat and report | Real: local LLM through Ollama, grounded only in the fused data (`server/`) |
 | Radio conversation, permits, isolations, equipment register | Reconstructed for illustration (`case_study/*.json`); voices synthesised by TTS |

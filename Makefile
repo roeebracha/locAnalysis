@@ -6,7 +6,7 @@
 PY ?= python3
 ASR_MODEL ?= small.en
 OLLAMA_MODEL ?= qwen3:8b
-PORT ?= 8000
+PORT ?= 8010
 
 .PHONY: setup vision snapshot timeline tts radio asr audio fuse reel web static serve demo all clean-audio test
 

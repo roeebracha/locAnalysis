@@ -1,4 +1,12 @@
+import { ChevronDown, Play } from 'lucide-react'
+import { useState } from 'react'
 import Bidi from './Bidi'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { cn } from '@/lib/utils'
+import { SEV_VAR } from '@/lib/scenario'
 import type { Scenario } from './types'
 
 type RuleX = Scenario['procedures'][number] & {
@@ -15,160 +23,177 @@ const PARAM_HE: Record<string, string> = {
   min_dwell_s: 'משך מינימלי (ש׳)',
 }
 
+type Equipment = { tag: string; type: string; description: string; requires_permit: boolean }
+
+function RuleRow({ r, sc, onSeek }: { r: RuleX; sc: Scenario; onSeek: (t: number) => void }) {
+  const [open, setOpen] = useState(false)
+  const hits = sc.alerts.filter((a) => a.rules.includes(r.id))
+  const params = Object.entries(PARAM_HE).filter(([k]) => r[k as keyof RuleX] != null)
+  const iogp = r.source === 'IOGP'
+  return (
+    <div className="rounded-lg border border-border bg-card/60">
+      <div className="flex flex-wrap items-center gap-2 p-3">
+        <button type="button" onClick={() => setOpen(!open)} className="flex min-w-0 flex-1 items-center gap-2 text-start" aria-expanded={open}>
+          <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform', open && 'rotate-180')} />
+          <span className="font-semibold">{r.title_he || r.title}</span>
+          <Badge variant="outline" className={iogp ? 'text-[var(--sev-medium)]' : 'text-muted-foreground'}>
+            {iogp ? 'IOGP' : 'כלל אתר'}
+          </Badge>
+          <span className="mono text-xs text-muted-foreground">{r.id}</span>
+        </button>
+        <div className="flex flex-wrap gap-1.5">
+          {hits.length === 0 ? (
+            <span className="text-xs text-muted-foreground">לא הופעל</span>
+          ) : (
+            hits.map((a) => (
+              <Button key={a.id} variant="outline" size="xs" onClick={() => onSeek(Math.max(0, a.fire_reel_t - 4))} title={a.title_he}>
+                <Play className="fill-current" style={{ color: SEV_VAR[a.severity] }} />
+                <span className="mono">{a.clock}</span>
+              </Button>
+            ))
+          )}
+        </div>
+      </div>
+      {open && (
+        <div className="flex flex-col gap-2 border-t border-border px-3 pt-2 pb-3 text-[13px] leading-relaxed">
+          <p className="m-0">{r.engine_he}</p>
+          {iogp ? (
+            <div dir="ltr" className="rounded-md bg-[color-mix(in_oklch,var(--sev-medium)_8%,transparent)] px-3 py-2 text-start">
+              <div className="font-semibold text-[var(--sev-medium)]">
+                {r.iogp_rule} · <i>{r.iogp_statement}</i>
+              </div>
+              <ul className="mt-1 list-disc ps-5 text-muted-foreground">
+                {(r.iogp_bullets || []).map((b, i) => (
+                  <li key={i}>{b}</li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <div dir="ltr" className="rounded-md bg-muted/50 px-3 py-2 text-start text-muted-foreground">
+              {r.title}: {r.text}
+            </div>
+          )}
+          {(params.length > 0 || (r.inputs || []).length > 0) && (
+            <div className="flex flex-wrap gap-1.5">
+              {(r.inputs || []).map((x) => (
+                <Badge key={x} variant="secondary">
+                  {x}
+                </Badge>
+              ))}
+              {params.map(([k, label]) => (
+                <Badge key={k} variant="outline" className="text-muted-foreground">
+                  {label}: <b className="mono text-foreground">{String(r[k as keyof RuleX])}</b>
+                </Badge>
+              ))}
+            </div>
+          )}
+          {hits.map((a) => (
+            <div key={a.id} className="text-muted-foreground">
+              <span className="mono">{a.clock}</span> · <Bidi text={a.title_he} />
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function Procedures({ sc, onSeek }: { sc: Scenario; onSeek: (t: number) => void }) {
   const rules = sc.procedures as RuleX[]
   const iogp = rules.filter((r) => r.source === 'IOGP').length
-  const equipment = (sc as unknown as { equipment: { tag: string; type: string; description: string; requires_permit: boolean }[] }).equipment
+  const equipment = (sc as unknown as { equipment?: Equipment[] }).equipment
+  const [showEq, setShowEq] = useState(false)
   return (
-    <div className="proc-wrap">
-      <section className="proc-intro">
-        <h2>מול מה המערכת בודקת</h2>
-        <p>
-          {rules.length} כללים: {iogp} מתוך IOGP Life-Saving Rules (Report 459, נוסח מקורי באנגלית), {rules.length - iogp} כללי אתר לדוגמה. כל כלל
-          כאן מחובר לבדיקה דטרמיניסטית במנוע: מודלי הזיהוי (קול ווידאו) רק מחלצים עובדות, והכללים מחליטים. בפיילוט הכללים יוחלפו בנהלים ובהיתרים של האתר.
-        </p>
-      </section>
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <Card className="gap-3 py-3">
+        <CardHeader className="px-3">
+          <CardTitle className="text-base">כללים</CardTitle>
+          <p className="m-0 text-xs text-muted-foreground">
+            {iogp} כללי <bdi>IOGP</bdi> · {rules.length - iogp} כללי אתר לדוגמה · בפיילוט: הנהלים של האתר
+          </p>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-2 px-3">
+          {rules.map((r) => (
+            <RuleRow key={r.id} r={r} sc={sc} onSeek={onSeek} />
+          ))}
+          <p dir="ltr" className="m-0 text-[11px] text-muted-foreground">
+            IOGP Life-Saving Rules, Report 459 v3.0 (2018): titles, statements and bullets reproduced unamended.
+          </p>
+        </CardContent>
+      </Card>
 
-      <div className="proc-grid">
-        {rules.map((r) => {
-          const hits = sc.alerts.filter((a) => a.rules.includes(r.id))
-          const params = Object.entries(PARAM_HE).filter(([k]) => r[k as keyof RuleX] != null)
-          return (
-            <article key={r.id} className="proc">
-              <header>
-                <span className="mono pid">{r.id}</span>
-                <span className={`src ${r.source === 'IOGP' ? 'iogp' : ''}`}>{r.source === 'IOGP' ? 'IOGP' : 'כלל אתר (לדוגמה)'}</span>
-                <h3>{r.title_he || r.title}</h3>
-              </header>
-              {r.source === 'IOGP' ? (
-                <div className="iogp-box" dir="ltr">
-                  <div className="iogp-title">
-                    {r.iogp_rule} · <i>{r.iogp_statement}</i>
-                  </div>
-                  <ul>
-                    {(r.iogp_bullets || []).map((b, i) => (
-                      <li key={i}>{b}</li>
+      <div className="flex flex-col gap-4">
+        <Card className="gap-3 py-3">
+          <CardHeader className="px-3">
+            <CardTitle className="text-base">היתרי עבודה</CardTitle>
+            <p className="m-0 text-xs text-muted-foreground">נתוני הדגמה · בפיילוט: ממערכת ההיתרים</p>
+          </CardHeader>
+          <CardContent className="px-3">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="text-start">היתר</TableHead>
+                  <TableHead className="text-start">ציוד</TableHead>
+                  <TableHead className="text-start">עבודה</TableHead>
+                  <TableHead className="text-start">סטטוס</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {sc.permits.map((p) => {
+                  const last = p.status_history[p.status_history.length - 1]
+                  const cond = p.conditions?.[0]
+                  return (
+                    <TableRow key={p.id}>
+                      <TableCell className="mono">{p.id}</TableCell>
+                      <TableCell className="mono">{p.equipment.join(', ')}</TableCell>
+                      <TableCell dir="ltr" className="text-start whitespace-normal">
+                        {p.work}
+                        {cond && <div className="text-xs text-[var(--sev-medium)]">{cond.text}</div>}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={last?.status === 'ACTIVE' ? 'secondary' : 'outline'} className="mono">
+                          {last?.status} {last?.at.slice(0, 5)}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
+        {equipment && (
+          <Card className="gap-3 py-3">
+            <CardHeader className="px-3">
+              <button type="button" onClick={() => setShowEq(!showEq)} className="flex items-center gap-2 text-start" aria-expanded={showEq}>
+                <ChevronDown className={cn('size-4 text-muted-foreground transition-transform', showEq && 'rotate-180')} />
+                <CardTitle className="text-base">מרשם ציוד</CardTitle>
+                <span className="text-xs text-muted-foreground">
+                  {equipment.filter((e) => e.requires_permit).length} מתוך {equipment.length} מחייבים היתר
+                </span>
+              </button>
+            </CardHeader>
+            {showEq && (
+              <CardContent className="px-3">
+                <Table>
+                  <TableBody>
+                    {equipment.map((e) => (
+                      <TableRow key={e.tag}>
+                        <TableCell className="mono">{e.tag}</TableCell>
+                        <TableCell dir="ltr" className="text-start whitespace-normal text-muted-foreground">
+                          {e.description}
+                        </TableCell>
+                        <TableCell>{e.requires_permit ? <Badge variant="outline">מחייב היתר</Badge> : null}</TableCell>
+                      </TableRow>
                     ))}
-                  </ul>
-                </div>
-              ) : (
-                <div className="rule-en" dir="ltr">
-                  {r.title}: {r.text}
-                </div>
-              )}
-              <h4>מה המערכת בודקת</h4>
-              <p className="engine">{r.engine_he}</p>
-              <div className="meta-row">
-                {(r.inputs || []).map((x) => (
-                  <span key={x} className="input">
-                    {x}
-                  </span>
-                ))}
-                {params.map(([k, label]) => (
-                  <span key={k} className="param">
-                    {label}: <b className="mono">{String(r[k as keyof RuleX])}</b>
-                  </span>
-                ))}
-              </div>
-              <div className="hits">
-                {hits.length === 0 ? (
-                  <span className="dim small">לא הופעל במשמרת הזו</span>
-                ) : (
-                  hits.map((a) => (
-                    <button key={a.id} className={`hit sev-${a.severity}`} onClick={() => onSeek(Math.max(0, a.fire_reel_t - 4))}>
-                      ▶ {a.id} · <span className="mono">{a.clock}</span> · <Bidi text={a.title_he} />
-                    </button>
-                  ))
-                )}
-              </div>
-            </article>
-          )
-        })}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            )}
+          </Card>
+        )}
       </div>
-
-      <section className="panel reg">
-        <div className="panel-h">
-          <h2>היתרי עבודה ובידודים</h2>
-          <span className="dim small">נתוני הדגמה · בפיילוט: ממערכת ההיתרים של האתר</span>
-        </div>
-        <div className="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>היתר</th>
-                <th>ציוד</th>
-                <th>עבודה</th>
-                <th>סטטוס</th>
-                <th>בידודים</th>
-                <th>תנאים</th>
-              </tr>
-            </thead>
-            <tbody>
-              {sc.permits.map((p) => (
-                <tr key={p.id}>
-                  <td className="mono">{p.id}</td>
-                  <td className="mono">{p.equipment.join(', ')}</td>
-                  <td dir="ltr">
-                    {p.work}
-                    <div className="dim small">{p.type}</div>
-                  </td>
-                  <td className="mono">
-                    {p.status_history.map((h, i) => (
-                      <div key={i}>
-                        {h.at.slice(0, 5)} {h.status}
-                      </div>
-                    ))}
-                  </td>
-                  <td dir="ltr">
-                    {p.isolations.length === 0
-                      ? '—'
-                      : p.isolations.map((i) => (
-                          <div key={i.id}>
-                            {i.id} · {i.device} · {i.applied.slice(0, 5)}–{i.removed ? i.removed.slice(0, 5) : 'in place'}
-                          </div>
-                        ))}
-                  </td>
-                  <td dir="ltr">{p.conditions && p.conditions.length ? p.conditions.map((c) => <div key={c.text}>{c.text}</div>) : '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {equipment && (
-        <section className="panel reg">
-          <div className="panel-h">
-            <h2>מרשם ציוד</h2>
-            <span className="dim small">איזה פריט מחייב היתר</span>
-          </div>
-          <div className="scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>תג</th>
-                  <th>סוג</th>
-                  <th>תיאור</th>
-                  <th>מחייב היתר</th>
-                </tr>
-              </thead>
-              <tbody>
-                {equipment.map((e) => (
-                  <tr key={e.tag}>
-                    <td className="mono">{e.tag}</td>
-                    <td>{e.type}</td>
-                    <td dir="ltr">{e.description}</td>
-                    <td>{e.requires_permit ? 'כן' : 'לא'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
-      <p className="dim small" dir="ltr">
-        IOGP Life-Saving Rules, Report 459 v3.0 (2018): titles, statements and bullets reproduced unamended; verify against the IOGP report before external use.
-      </p>
     </div>
   )
 }

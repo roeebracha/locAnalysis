@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { chatStream, health, isStatic } from './api'
 import type { Scenario } from './types'
 import { SEV_HE, STATUS_HE } from './util'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { cn } from '@/lib/utils'
 
 const SUGGEST = [
   'מה קרה ב-10:41?',
@@ -67,51 +72,61 @@ export default function Ask({ sc, t }: { sc: Scenario; t: number }) {
   }
 
   return (
-    <section className="panel ask">
-      <div className="panel-h">
-        <h2>שאל את המשמרת</h2>
-        <span className="dim small">
-          {llm?.llm ? `מודל מקומי · ${llm.model}` : isStatic() ? 'גרסה סטטית' : 'מודל מקומי לא זמין · מענה ישיר מהנתונים'}
-        </span>
-      </div>
-      <div className="chat">
+    <Card className="mx-auto w-full max-w-4xl gap-0 py-0">
+      <CardHeader className="flex items-center gap-2 border-b border-border px-4 py-3">
+        <CardTitle className="text-base">שאל את המשמרת</CardTitle>
+        <Badge variant="outline" className="ms-auto text-muted-foreground">
+          {llm?.llm ? `מודל מקומי · ${llm.model}` : isStatic() ? 'גרסה סטטית' : 'מענה ישיר מהנתונים'}
+        </Badge>
+      </CardHeader>
+      <CardContent className="flex max-h-[62vh] min-h-[420px] flex-col gap-3 overflow-y-auto px-4 py-4">
         {msgs.length === 0 && (
-          <div className="intro">
-            <p>שאלות חופשיות על המשמרת. התשובות מבוססות רק על התמלול, אירועי המצלמה, היתרי העבודה והנהלים, ומחושבות על השרת המקומי.</p>
-            <div className="suggest">
-              {SUGGEST.map((s) => (
-                <button key={s} onClick={() => send(s)}>
-                  {s}
-                </button>
+          <div className="flex flex-col gap-3">
+            <p className="m-0 text-sm text-muted-foreground">התשובות מבוססות רק על נתוני המשמרת, ומחושבות על השרת המקומי.</p>
+            <div className="flex flex-wrap gap-2">
+              {SUGGEST.map((x) => (
+                <Button key={x} variant="outline" size="sm" className="rounded-full" onClick={() => send(x)}>
+                  {x}
+                </Button>
               ))}
             </div>
           </div>
         )}
         {msgs.map((m, i) => (
-          <div key={i} className={`msg ${m.role}`}>
-            <div className="bubble" dir="auto">
+          <div key={i} className={cn('flex max-w-[85%] flex-col', m.role === 'user' ? 'self-start' : 'self-end')}>
+            <div
+              dir="auto"
+              className={cn(
+                'rounded-xl px-3.5 py-2.5 text-[15px] leading-relaxed whitespace-pre-wrap',
+                m.role === 'user' ? 'bg-secondary' : 'bg-muted/40 ring-1 ring-border',
+              )}
+            >
               {m.content || (busy && i === msgs.length - 1 ? '…' : '')}
             </div>
-            {m.source && <div className="src mono">{m.source.startsWith('llm') ? m.source.replace('llm:', 'LLM · ') : 'מהנתונים'}</div>}
+            {m.source && (
+              <div className="mono mt-1 text-[10px] text-muted-foreground">
+                {m.source.startsWith('llm') ? m.source.replace('llm:', 'LLM · ') : 'מהנתונים'}
+              </div>
+            )}
           </div>
         ))}
         <div ref={endRef} />
-      </div>
+      </CardContent>
       <form
-        className="composer"
+        className="flex flex-wrap items-center gap-2 border-t border-border px-4 py-3"
         onSubmit={(e) => {
           e.preventDefault()
           send(q)
         }}
       >
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="שאל על המשמרת…" dir="auto" />
-        <label className="small dim">
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="שאל על המשמרת…" dir="auto" className="min-w-52 flex-1" />
+        <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <input type="checkbox" checked={upToNow} onChange={(e) => setUpToNow(e.target.checked)} /> רק עד נקודת השידור
         </label>
-        <button type="submit" disabled={busy || !q.trim()}>
+        <Button type="submit" disabled={busy || !q.trim()}>
           שלח
-        </button>
+        </Button>
       </form>
-    </section>
+    </Card>
   )
 }

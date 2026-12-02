@@ -1,8 +1,9 @@
+import { Bell, Cctv, Radio } from 'lucide-react'
+import { SEV_VAR, alertClaim } from '@/lib/scenario'
 import type { Scenario } from './types'
 
-const SEV_COLOR: Record<string, string> = { critical: '#FF5C5C', high: '#FF8A3D', medium: '#F2C14E', info: '#5AA9FF' }
-
-/** Three lanes on one time axis: radio (control / field), camera (people in the monitored zone), alerts. */
+/** One time axis, three lanes: radio, camera (people in the monitored zone), alerts.
+ *  A dashed line links each camera alert to the radio transmission it contradicts. */
 export default function Timeline({ sc, t, onSeek }: { sc: Scenario; t: number; onSeek: (t: number) => void }) {
   const D = sc.duration
   const X = (s: number) => (s / D) * 1000
@@ -10,30 +11,38 @@ export default function Timeline({ sc, t, onSeek }: { sc: Scenario; t: number; o
     const r = e.currentTarget.getBoundingClientRect()
     onSeek(((e.clientX - r.left) / r.width) * D)
   }
+  const RADIO_Y = { control: 6, field: 18 }
   return (
-    <div className="timeline" dir="ltr">
-      <div className="tl-labels">
-        <span>קשר</span>
-        <span>מצלמה</span>
-        <span>התראות</span>
+    <div className="flex items-stretch gap-2" dir="ltr">
+      <div className="flex w-6 flex-col justify-around text-muted-foreground" aria-hidden>
+        <Radio className="size-3.5" />
+        <Cctv className="size-3.5" />
+        <Bell className="size-3.5" />
       </div>
-      <svg viewBox="0 0 1000 96" preserveAspectRatio="none" onClick={click} role="img" aria-label="ציר זמן: קשר, מצלמה, התראות">
+      <svg
+        viewBox="0 0 1000 96"
+        preserveAspectRatio="none"
+        onClick={click}
+        role="img"
+        aria-label="ציר זמן: קשר, מצלמה, התראות"
+        className="h-24 flex-1 cursor-pointer rounded-md bg-muted/40 ring-1 ring-border"
+      >
         {sc.segments
           .filter((s) => s.type === 'card')
           .map((s, i) => (
-            <rect key={i} x={X(s.start)} y={0} width={X(s.end) - X(s.start)} height={96} fill="#0E141B" />
+            <rect key={i} x={X(s.start)} y={0} width={X(s.end) - X(s.start)} height={96} fill="var(--background)" opacity={0.7} />
           ))}
-        <line x1={0} x2={1000} y1={32} y2={32} stroke="#1F2937" />
-        <line x1={0} x2={1000} y1={64} y2={64} stroke="#1F2937" />
+        <line x1={0} x2={1000} y1={32} y2={32} stroke="var(--border)" />
+        <line x1={0} x2={1000} y1={64} y2={64} stroke="var(--border)" />
         {sc.transcript.map((tx) => (
           <rect
             key={tx.id}
             x={X(tx.start)}
-            y={tx.role === 'control' ? 5 : 17}
+            y={RADIO_Y[tx.role]}
             width={Math.max(2, X(tx.end) - X(tx.start))}
-            height={10}
+            height={9}
             rx={2}
-            fill={tx.role === 'control' ? '#5AA9FF' : '#9AA7B4'}
+            fill={tx.role === 'control' ? 'var(--radio)' : 'var(--radio-field)'}
             opacity={tx.start <= t ? 1 : 0.35}
           />
         ))}
@@ -50,20 +59,44 @@ export default function Timeline({ sc, t, onSeek }: { sc: Scenario; t: number; o
                 y={38}
                 width={Math.max(1.5, X(o.reel_t1) - X(o.reel_t0))}
                 height={20}
-                fill={bad ? '#FF8A3D' : '#3FB950'}
+                fill={bad ? 'var(--sev-high)' : 'var(--ok)'}
                 opacity={o.reel_t0 <= t ? 0.9 : 0.3}
               />
             )
           })}
-        {sc.alerts.map((a) => (
-          <g key={a.id} opacity={a.fire_reel_t <= t ? 1 : 0.35}>
+        {sc.alerts
+          .filter((a) => a.type === 'zone')
+          .map((a) => {
+            const c = alertClaim(a)
+            if (!c) return null
+            const x1 = X((c.reel_t + c.end) / 2)
+            return (
+              <line
+                key={`l${a.id}`}
+                x1={x1}
+                y1={RADIO_Y[c.role] + 9}
+                x2={X(a.fire_reel_t)}
+                y2={48}
+                stroke={SEV_VAR[a.severity]}
+                strokeWidth={1.5}
+                strokeDasharray="4 3"
+                vectorEffect="non-scaling-stroke"
+                opacity={a.fire_reel_t <= t ? 1 : 0.3}
+              />
+            )
+          })}
+        {sc.alerts.map((a) => {
+          const x = X(a.fire_reel_t)
+          return (
             <polygon
-              points={`${X(a.fire_reel_t)},70 ${X(a.fire_reel_t) + 7},80 ${X(a.fire_reel_t)},90 ${X(a.fire_reel_t) - 7},80`}
-              fill={SEV_COLOR[a.severity]}
+              key={a.id}
+              points={`${x},70 ${x + 7},80 ${x},90 ${x - 7},80`}
+              fill={SEV_VAR[a.severity]}
+              opacity={a.fire_reel_t <= t ? 1 : 0.35}
             />
-          </g>
-        ))}
-        <line x1={X(t)} x2={X(t)} y1={0} y2={96} stroke="#E6EDF3" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+          )
+        })}
+        <line x1={X(t)} x2={X(t)} y1={0} y2={96} stroke="var(--foreground)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
       </svg>
     </div>
   )
