@@ -3,11 +3,12 @@ import Ask from './Ask'
 import Bidi from './Bidi'
 import { loadScenario } from './api'
 import Cockpit from './Cockpit'
+import Procedures from './Procedures'
 import ReportView from './ReportView'
 import type { Scenario } from './types'
 import { clockAt } from './util'
 
-type Tab = 'cockpit' | 'report' | 'ask'
+type Tab = 'cockpit' | 'procedures' | 'report' | 'ask'
 
 function beep() {
   try {
@@ -111,6 +112,9 @@ export default function App() {
           <button aria-current={tab === 'cockpit'} onClick={() => setTab('cockpit')}>
             קוקפיט
           </button>
+          <button aria-current={tab === 'procedures'} onClick={() => setTab('procedures')}>
+            נהלים והיתרים
+          </button>
           <button aria-current={tab === 'report'} onClick={() => setTab('report')}>
             דוח בטיחות
           </button>
@@ -141,6 +145,7 @@ export default function App() {
         <div style={{ display: tab === 'cockpit' ? 'block' : 'none' }}>
           <Cockpit sc={sc} t={t} videoRef={videoRef} onSeek={seek} freshId={freshId} />
         </div>
+        {tab === 'procedures' && <Procedures sc={sc} onSeek={seek} />}
         {tab === 'report' && <ReportView onSeek={seek} />}
         {tab === 'ask' && <Ask sc={sc} t={t} />}
       </main>

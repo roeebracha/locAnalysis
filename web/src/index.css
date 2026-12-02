@@ -181,3 +181,34 @@ footer { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color
 .quote { display: block; text-align: left; color: #c9d3de; font-size: 13px; margin: 1px 0 2px; padding-inline-start: 8px; border-left: 2px solid #2c5a8a; }
 .toast .quote, h3 .quote { display: inline; border: 0; padding: 0; }
 .report .quote { color: #1f2937; border-left-color: #9aa7b4; }
+
+/* procedures */
+.proc-wrap { display: flex; flex-direction: column; gap: 14px; }
+.proc-intro h2 { margin: 0 0 4px; font-size: 20px; }
+.proc-intro p { margin: 0; color: var(--muted); max-width: 980px; line-height: 1.6; }
+.proc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: 12px; }
+.proc { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.proc header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.proc h3 { margin: 0; font-size: 16px; }
+.proc h4 { margin: 4px 0 0; font-size: 13px; color: var(--muted); font-weight: 500; }
+.pid { font-size: 12px; background: #1a2230; padding: 1px 7px; border-radius: 6px; }
+.src { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.src.iogp { color: #f5d37a; border-color: #5c4a1c; }
+.iogp-box { background: #17140c; border: 1px solid #3a3018; border-radius: 10px; padding: 8px 12px; font-size: 13px; text-align: left; }
+.iogp-title { font-weight: 700; color: #f5d37a; margin-bottom: 4px; }
+.iogp-box ul { margin: 0; padding-left: 18px; color: #e6dcc0; }
+.rule-en { font-size: 13px; color: var(--muted); text-align: left; background: #0f151d; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.engine { margin: 0; font-size: 14px; line-height: 1.6; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.input { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: #132235; color: #b9daff; }
+.param { font-size: 11px; padding: 1px 8px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); }
+.hits { display: flex; flex-direction: column; gap: 4px; margin-top: auto; padding-top: 6px; border-top: 1px solid var(--line); }
+.hit { text-align: right; background: #141c27; color: var(--text); border: 1px solid var(--line); border-inline-start: 3px solid var(--amber); border-radius: 8px; padding: 5px 8px; font-size: 13px; }
+.hit.sev-critical { border-inline-start-color: var(--red); }
+.hit.sev-high { border-inline-start-color: var(--orange); }
+.hit:hover { border-color: var(--blue); }
+.reg table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.reg th, .reg td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
+.reg td[dir='ltr'] { text-align: left; }
+.reg th { color: var(--muted); font-weight: 500; }
+.scroll { overflow-x: auto; }
