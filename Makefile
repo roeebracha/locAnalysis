@@ -1,6 +1,6 @@
 # LocAnalysis demo pipeline. Everything runs locally.
 #   make setup     once: Python deps + web deps
-#   make demo      audio -> ASR -> fusion -> reel -> web, then serve on http://localhost:8000
+#   make demo      audio -> ASR -> fusion -> reel -> web, then serve on http://localhost:8010
 #   make vision    re-run people detection on the clips (slow on CPU; outputs are already in work/vision)
 
 PY ?= python3
