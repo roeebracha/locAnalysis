@@ -5,6 +5,8 @@ It listens to the control ↔ field radio channel, watches CCTV, and cross-check
 permit-to-work register and the site procedures. When they disagree, it raises an alert. Every alert
 carries the evidence behind it: radio quotes with times, the video window, permit records and the rule.
 
+Session notes, decisions, the meeting runbook and open items: [`docs/SESSION_2026-12-02.md`](docs/SESSION_2026-12-02.md).
+
 **What is real and what is reconstructed**
 
 | Part | Status |

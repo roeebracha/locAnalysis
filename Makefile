@@ -8,7 +8,7 @@ ASR_MODEL ?= small.en
 OLLAMA_MODEL ?= qwen3:8b
 PORT ?= 8000
 
-.PHONY: setup vision snapshot timeline tts radio asr audio fuse reel web static serve demo all clean-audio
+.PHONY: setup vision snapshot timeline tts radio asr audio fuse reel web static serve demo all clean-audio test
 
 setup:
 	$(PY) -m pip install -r requirements.txt
@@ -52,6 +52,9 @@ serve:
 demo: audio fuse reel web serve
 
 all: vision demo
+
+test:
+	$(PY) -m pytest -q tests
 
 clean-audio:         ## re-render the radio voices on the next run (e.g. after editing radio_script.json)
 	rm -f work/tts/*.wav work/transcript.json
