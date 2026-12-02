@@ -1,0 +1,73 @@
+{
+  "version": "case-study-1",
+  "source_note": "IOGP Life-Saving Rules, Report 459 (v3.0, August 2018): titles, statements and 'I' bullets reproduced unamended from published adoption copies (bp pocket card; IMCA summary); verify against IOGP Report 459 before external use. SR-xx and SOP-xx are illustrative site rules written for this demo. In a pilot they are replaced by the site's own procedures.",
+  "rules": [
+    {
+      "id": "SR-COM-1",
+      "source": "site",
+      "title": "Read-back of operating orders",
+      "title_he": "חזרה על פקודה",
+      "text": "An order to operate an item (open, close, start, stop, isolate) is read back by the receiver with the action and the item. 'Copy' alone is not a read-back. No answer within 10 seconds is also flagged.",
+      "window_s": 10,
+      "resolve_window_s": 30
+    },
+    {
+      "id": "SR-XCHK-1",
+      "source": "site",
+      "title": "Radio and camera must agree",
+      "title_he": "התאמה בין קשר למצלמה",
+      "text": "What the radio says should be happening (use the walkway, two people at the press, keep out) is checked against what the cameras see. A contradiction raises an alert. A statement stays valid for 5 minutes or until a newer one.",
+      "window_s": 300
+    },
+    {
+      "id": "LSR-WA",
+      "source": "IOGP",
+      "iogp_rule": "Work Authorisation",
+      "iogp_statement": "Work with a valid permit when required",
+      "iogp_bullets": [
+        "I have confirmed if a permit is required",
+        "I am authorized to perform the work",
+        "I understand the permit",
+        "I have confirmed that hazards are controlled and it is safe to start",
+        "I stop and reassess if conditions change"
+      ],
+      "title_he": "היתר עבודה",
+      "text": "Operating a permit-controlled item, or working at permit-controlled equipment, needs an ACTIVE permit that covers it, and the permit's conditions must be met.",
+      "min_dwell_s": 5
+    },
+    {
+      "id": "LSR-EI",
+      "source": "IOGP",
+      "iogp_rule": "Energy Isolation",
+      "iogp_statement": "Verify isolation and zero energy before work begins",
+      "iogp_bullets": [
+        "I have identified all energy sources",
+        "I confirm that hazardous energy sources have been isolated, locked and tagged",
+        "I have checked there is zero energy and tested for residual or stored energy"
+      ],
+      "title_he": "בידוד אנרגיה",
+      "text": "Nobody works inside running equipment. If equipment is reported running and a person is inside its zone with no isolation applied, raise a critical alert."
+    },
+    {
+      "id": "SOP-2P",
+      "source": "site",
+      "title": "Two-person rule on moving equipment",
+      "title_he": "כלל שני עובדים",
+      "text": "Work on or at moving equipment needs at least two people present: one working, one standing by at the stop control. Fewer than two for more than 5 seconds raises an alert.",
+      "min_dwell_s": 5
+    },
+    {
+      "id": "LSR-LOF",
+      "source": "IOGP",
+      "iogp_rule": "Line of Fire",
+      "iogp_statement": "Keep yourself and others out of the line of fire",
+      "iogp_bullets": [
+        "I position myself to avoid: moving objects, vehicles, pressure releases, dropped objects",
+        "I establish and obey barriers and exclusion zones",
+        "I take action to secure loose objects and report potential dropped objects"
+      ],
+      "title_he": "קו אש",
+      "text": "Pedestrians use the marked walkway; the forklift lane is a vehicle zone."
+    }
+  ]
+}

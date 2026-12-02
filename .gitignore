@@ -1,0 +1,12 @@
+# model weights (downloaded on first run)
+*.pt
+# source clips (CC BY 4.0 dataset; download separately, see README)
+case_study/clips/*.mp4
+# generated
+work/
+web/node_modules/
+web/dist/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store

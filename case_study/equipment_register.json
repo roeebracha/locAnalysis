@@ -1,0 +1,44 @@
+{
+  "note": "Illustrative equipment register. requires_permit = operating it, or working at it, needs an ACTIVE permit that covers it.",
+  "equipment": [
+    {
+      "tag": "V-205",
+      "digits": "205",
+      "type": "valve",
+      "description": "Isolation valve, cooling water header, press line 2 (listed isolation point)",
+      "zone": null,
+      "requires_permit": true,
+      "aliases": [
+        "valve two-oh-five",
+        "valve 205",
+        "two-oh-five"
+      ]
+    },
+    {
+      "tag": "V-118",
+      "digits": "118",
+      "type": "valve",
+      "description": "Drain valve, coil storage",
+      "zone": null,
+      "requires_permit": false,
+      "aliases": [
+        "valve one-one-eight",
+        "valve 118"
+      ]
+    },
+    {
+      "tag": "PRESS 3",
+      "digits": null,
+      "type": "press",
+      "description": "Mechanical press, line 2",
+      "zone": "PRESS 3",
+      "requires_permit": true,
+      "moving_equipment": true,
+      "aliases": [
+        "press three",
+        "press 3",
+        "the press"
+      ]
+    }
+  ]
+}

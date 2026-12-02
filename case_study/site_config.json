@@ -1,0 +1,97 @@
+{
+  "site": "Press Hall B (illustrative)",
+  "camera": "CAM-04",
+  "footage_credit": "Real CCTV footage: Önal & Dandıl, Video Dataset for Safe and Unsafe Behaviours, Mendeley Data, DOI 10.17632/xjmtb22pff.1, CC BY 4.0. Radio, permit and isolation data reconstructed for illustration.",
+  "zones": {
+    "FORKLIFT LANE": {
+      "kind": "vehicle_lane",
+      "label_he": "מסלול מלגזות",
+      "aliases": [
+        "main aisle",
+        "forklift lane"
+      ],
+      "safe_alternative": "walkway",
+      "polygon_note": "Inner edge of the yellow lane markings, near section of the aisle (y >= 560 px), so a person walking on the marking line or on the green walkway is not counted."
+    },
+    "PRESS 3": {
+      "kind": "equipment",
+      "equipment": "PRESS 3",
+      "label_he": "מכבש 3",
+      "aliases": [
+        "press 3",
+        "press area"
+      ],
+      "moving_equipment": true,
+      "min_people_when_running": 2,
+      "polygon_note": "Floor of the operating position in front of the press, between the press and the foreground machine."
+    }
+  },
+  "incidents": [
+    {
+      "id": "INC-1",
+      "title": "Incident 1 · 10:41 · Main aisle",
+      "title_he": "אירוע 1 · 10:41 · המעבר הראשי",
+      "clip": "case_study/clips/1_te2.mp4",
+      "clip_label": "Safe and Unsafe Behaviours, clip 1_te2",
+      "clock_start": "10:41:00",
+      "zone": "FORKLIFT LANE",
+      "zone_polygon": [
+        [
+          1354,
+          560
+        ],
+        [
+          1533,
+          560
+        ],
+        [
+          1665,
+          1080
+        ],
+        [
+          1203,
+          1080
+        ]
+      ]
+    },
+    {
+      "id": "INC-2",
+      "title": "Incident 2 · 14:07 · Press 3",
+      "title_he": "אירוע 2 · 14:07 · מכבש 3",
+      "clip": "case_study/clips/0_tr18.mp4",
+      "clip_label": "Safe and Unsafe Behaviours, clip 0_tr18",
+      "clock_start": "14:07:00",
+      "zone": "PRESS 3",
+      "zone_polygon": [
+        [
+          385,
+          462
+        ],
+        [
+          565,
+          462
+        ],
+        [
+          580,
+          552
+        ],
+        [
+          370,
+          552
+        ]
+      ]
+    }
+  ],
+  "reel": {
+    "title_card_s": 3.0,
+    "between_card_s": 3.0,
+    "end_card_s": 4.0
+  },
+  "vision": {
+    "model": "yolo26s.pt",
+    "imgsz": 1280,
+    "conf": 0.3,
+    "debounce_s": 0.4,
+    "lost_after_s": 1.0
+  }
+}
