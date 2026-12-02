@@ -93,5 +93,24 @@
     "conf": 0.3,
     "debounce_s": 0.4,
     "lost_after_s": 1.0
+  },
+  "wall": [
+    {
+      "cam": "CAM-03",
+      "label_he": "מכבשים · קו 2",
+      "clip": "case_study/clips/4_tr1.mp4",
+      "video": "work/clean/CAM-03.mp4",
+      "note": "Background camera on the wall: plain video, heads pixelated, no detection or rules run on it."
+    },
+    {
+      "cam": "CAM-07",
+      "label_he": "אזור טעינה",
+      "clip": "case_study/clips/7_tr2.mp4",
+      "video": "work/clean/CAM-07.mp4",
+      "note": "Background camera on the wall: plain video, heads pixelated, no detection or rules run on it."
+    }
+  ],
+  "wall_label_he": {
+    "CAM-04": "אולם מכבשים · מעבר ראשי"
   }
 }

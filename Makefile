@@ -8,7 +8,7 @@ ASR_MODEL ?= small.en
 OLLAMA_MODEL ?= qwen3:8b
 PORT ?= 8010
 
-.PHONY: setup vision snapshot timeline tts radio asr audio fuse reel web static serve demo all clean-audio test
+.PHONY: setup vision snapshot timeline tts radio asr audio fuse reel cctv web static serve demo all clean-audio test
 
 setup:
 	$(PY) -m pip install -r requirements.txt
@@ -39,6 +39,13 @@ fuse:
 
 reel:
 	$(PY) pipeline/reel/build_reel.py
+
+cctv:                ## camera wall: plain video (heads pixelated) for CAM-04 and the background cameras, clean reel
+	$(PY) pipeline/vision/anonymize.py case_study/clips/1_te2.mp4 work/clean/INC-1.mp4
+	$(PY) pipeline/vision/anonymize.py case_study/clips/0_tr18.mp4 work/clean/INC-2.mp4
+	$(PY) pipeline/vision/anonymize.py case_study/clips/4_tr1.mp4 work/clean/CAM-03.mp4 --width 960
+	$(PY) pipeline/vision/anonymize.py case_study/clips/7_tr2.mp4 work/clean/CAM-07.mp4 --width 960
+	$(PY) pipeline/reel/build_reel.py --clean
 
 web:
 	cd web && npm run build

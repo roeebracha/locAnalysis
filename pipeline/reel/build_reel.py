@@ -4,6 +4,11 @@ Stage E: assemble the demo reel: title cards + annotated camera clips + the radi
 
 Reads   work/timeline.json, work/vision/<INC>/annotated.mp4, work/audio/radio_mix.wav (optional)
 Writes  work/reel/reel.mp4 (1280x720, H.264 + AAC, web-ready), work/reel/poster.jpg
+
+  --clean   plain camera layer for the cockpit's camera wall: work/clean/<INC>.mp4 (heads pixelated,
+            nothing drawn, from pipeline/vision/anonymize.py); title cards become a still of the camera.
+            Same timing and audio as reel.mp4, so the two can be stacked and kept in sync.
+            Writes work/reel/reel_clean.mp4
 """
 import os
 import subprocess
@@ -58,7 +63,21 @@ def run(cmd):
     subprocess.run(cmd, check=True)
 
 
+def clean_src(seg):
+    p = os.path.join(WORK, "clean", f"{seg['incident']}.mp4")
+    if not os.path.exists(p):
+        sys.exit(f"Missing {p}. Run: make cctv")
+    return p
+
+
+def still(src, png, last=False):
+    """One frame of a clip (first, or last) as a PNG, for a card that should look like the camera."""
+    pos = ["-sseof", "-0.2"] if last else []
+    run(["ffmpeg", "-y", "-loglevel", "error"] + pos + ["-i", src, "-frames:v", "1", png])
+
+
 def main():
+    clean = "--clean" in sys.argv
     tl = load(os.path.join(WORK, "timeline.json"))
     cfg = load(os.path.join(CASE, "site_config.json"))
     out = os.path.join(WORK, "reel")
@@ -68,7 +87,16 @@ def main():
     for k, seg in enumerate(tl["segments"]):
         part = os.path.join(out, f"part{k:02d}.mp4")
         dur = round(seg["end"] - seg["start"], 3)
-        if seg["type"] == "card":
+        if seg["type"] == "card" and clean:
+            png = os.path.join(out, f"card{k:02d}.png")
+            segs = tl["segments"]
+            nxt = next((x for x in segs[k + 1:] if x["type"] == "clip"), None)
+            prv = next((x for x in reversed(segs[:k]) if x["type"] == "clip"), None)
+            src_seg, last = (nxt, False) if (seg["incident"] and nxt) else (prv, True)
+            still(clean_src(src_seg), png, last=last)
+            run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", png, "-t", str(dur),
+                 "-vf", f"scale={W}:{H},format=yuv420p"] + enc + [part])
+        elif seg["type"] == "card":
             png = os.path.join(out, f"card{k:02d}.png")
             if seg["incident"]:
                 inc = tl["incidents"][seg["incident"]]
@@ -83,7 +111,7 @@ def main():
             run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-i", png, "-t", str(dur),
                  "-vf", f"scale={W}:{H},format=yuv420p"] + enc + [part])
         else:
-            src = os.path.join(ROOT, seg["video"])
+            src = clean_src(seg) if clean else os.path.join(ROOT, seg["video"])
             run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-t", str(dur),
                  "-vf", f"scale={W}:{H}:flags=lanczos,fps={FPS}"] + enc + [part])
         parts.append(part)
@@ -92,7 +120,7 @@ def main():
         f.writelines(f"file '{os.path.basename(p)}'\n" for p in parts)
     video = os.path.join(out, "video_only.mp4")
     run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", video])
-    reel = os.path.join(out, "reel.mp4")
+    reel = os.path.join(out, "reel_clean.mp4" if clean else "reel.mp4")
     audio = os.path.join(WORK, "audio", "radio_mix.wav")
     if os.path.exists(audio):
         run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-i", audio, "-map", "0:v:0", "-map", "1:a:0",
@@ -103,7 +131,7 @@ def main():
         run(["ffmpeg", "-y", "-loglevel", "error", "-i", video, "-c", "copy", "-movflags", "+faststart", reel])
     first_clip = next(s for s in tl["segments"] if s["type"] == "clip")
     run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(first_clip["start"] + 2), "-i", reel, "-frames:v", "1",
-         "-q:v", "3", os.path.join(out, "poster.jpg")])
+         "-q:v", "3", os.path.join(out, "poster_clean.jpg" if clean else "poster.jpg")])
     for p in parts + [lst, video]:
         os.remove(p)
     for f in os.listdir(out):

@@ -185,7 +185,8 @@ export interface Scenario {
   date?: string
   asr: { engine: string; model?: string | null; language?: string; source: string }
   vision: { detector: string; tracker: string; zones: string; anonymization: string }
-  media: { reel: string; radio: string }
+  media: { reel: string; radio: string; reel_clean?: string | null }
+  wall?: { main_label_he?: string | null; cameras: { cam: string; label_he: string; video: string }[] }
   duration: number
   segments: Segment[]
   incidents: Record<string, Incident>

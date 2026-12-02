@@ -1,14 +1,12 @@
-import { AlertTriangle, Bell, Cctv, Check, Radio, Users, X } from 'lucide-react'
+import { Bell, Cctv, Check, Radio, Users, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import AlertCard, { statusAt } from './AlertCard'
-import { media } from './api'
-import Bidi from './Bidi'
-import Timeline from './Timeline'
+import CameraWall from './CameraWall'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
-import { SEV_VAR, SOURCE_HE, alertClaim, alertObserved, alertSource, glossHe, readbackOf } from '@/lib/scenario'
-import type { Alert, Scenario } from './types'
+import { alertClaim, glossHe, readbackOf } from '@/lib/scenario'
+import type { Scenario } from './types'
 import { incidentAt, segmentAt } from './util'
 
 function Stat({ icon: Icon, value, label, tone }: { icon: typeof Bell; value: React.ReactNode; label: string; tone?: string }) {
@@ -20,43 +18,6 @@ function Stat({ icon: Icon, value, label, tone }: { icon: typeof Bell; value: Re
       </b>
       {label}
     </span>
-  )
-}
-
-/** New alert, shown on the video itself: the moment radio and camera disagree. */
-function AlertBanner({ a, sc, onClose }: { a: Alert; sc: Scenario; onClose: () => void }) {
-  const claim = alertClaim(a)
-  const src = alertSource(a)
-  return (
-    <div className="pointer-events-none absolute inset-x-3 top-3 flex justify-center">
-      <div
-        role="alert"
-        className="pointer-events-auto flex max-w-2xl items-start gap-3 rounded-lg px-4 py-3 text-white shadow-2xl ring-1 ring-white/20 backdrop-blur"
-        style={{ background: `color-mix(in oklch, ${SEV_VAR[a.severity]} 82%, black)` }}
-      >
-        <AlertTriangle className="mt-0.5 size-5 shrink-0" />
-        <div className="flex min-w-0 flex-col gap-1">
-          <div className="font-bold">
-            <Bidi text={a.title_he} />
-          </div>
-          <div className="flex flex-wrap items-center gap-x-2 text-sm text-white/90">
-            {claim && (
-              <span dir="ltr" className="inline-flex items-center gap-1">
-                <Radio className="size-3.5" />“{claim.quote}”
-              </span>
-            )}
-            <span className="font-bold">≠</span>
-            <span className="inline-flex items-center gap-1">
-              {src === 'camera' ? <Cctv className="size-3.5" /> : null}
-              {SOURCE_HE[src]}: {alertObserved(a, sc)}
-            </span>
-          </div>
-        </div>
-        <button type="button" onClick={onClose} className="rounded p-0.5 hover:bg-white/15" aria-label="סגור">
-          <X className="size-4" />
-        </button>
-      </div>
-    </div>
   )
 }
 
@@ -102,53 +63,19 @@ export default function Cockpit({
 
   return (
     <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_400px]">
-      {/* camera + radio captions + timeline */}
+      {/* camera wall + status strip + timeline */}
       <Card className="gap-3 py-3">
-        <CardHeader className="flex flex-wrap items-center gap-2 px-3">
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Cctv className="size-4 text-muted-foreground" />
-            <span className="mono text-muted-foreground">{sc.camera}</span>
-            {zone && <span>{zone.label_he}</span>}
-          </CardTitle>
-          <div className="ms-auto flex flex-wrap gap-2">
-            <Stat icon={Users} value={inClip && zone ? (occ?.people ?? 0) : '–'} label="באזור" />
-            <Stat icon={Bell} value={open} label="פתוחות" tone={open ? 'var(--sev-high)' : undefined} />
-            <Stat icon={Radio} value={`${okFirst}/${orders.length}`} label="חזרות תקינות" />
-          </div>
-        </CardHeader>
         <CardContent className="flex flex-col gap-3 px-3">
-          <div className="relative overflow-hidden rounded-lg bg-black">
-            <video
-              ref={videoRef}
-              src={media(sc.media.reel)}
-              poster={media('work/reel/poster.jpg')}
-              controls
-              playsInline
-              preload="auto"
-              className="block aspect-video w-full"
-            />
-            {seg?.type === 'card' && seg.incident && (
-              <div className="absolute start-3 top-3 rounded-md bg-black/70 px-2.5 py-1 text-sm">{seg.text_he || seg.text}</div>
-            )}
-            {fresh && <AlertBanner a={fresh} sc={sc} onClose={onDismissFresh} />}
-            {speaking && (
-              <div className="pointer-events-none absolute inset-x-0 bottom-14 flex justify-center px-6">
-                <div className="flex max-w-[85%] flex-col items-center gap-0.5 rounded-lg bg-black/75 px-4 py-2 text-center backdrop-blur-sm">
-                  <div className="flex items-center gap-1.5 text-xs text-white/70">
-                    <Radio className="size-3.5" style={{ color: speaking.role === 'control' ? 'var(--radio)' : 'var(--radio-field)' }} />
-                    <span className="font-semibold text-white">{speaking.role === 'control' ? 'חדר בקרה' : speaking.speaker}</span>
-                    <span className="mono">{speaking.clock}</span>
-                  </div>
-                  <div dir="ltr" className="text-lg leading-snug font-medium text-white">
-                    “{speaking.text}”
-                  </div>
-                  {glossHe(speaking, sc) && <div className="text-sm text-white/75">{glossHe(speaking, sc)}</div>}
-                </div>
-              </div>
-            )}
+          <div className="flex flex-wrap items-center gap-2">
+            {zone && inClip && <span className="text-sm text-muted-foreground">{sc.wall?.main_label_he || zone.label_he}</span>}
+            <div className="ms-auto flex flex-wrap gap-2">
+              <Stat icon={Users} value={inClip && zone ? (occ?.people ?? 0) : '–'} label={zone ? `ב${zone.label_he}` : 'באזור'} />
+              <Stat icon={Bell} value={open} label="פתוחות" tone={open ? 'var(--sev-high)' : undefined} />
+              <Stat icon={Radio} value={`${okFirst}/${orders.length}`} label="חזרות תקינות" />
+            </div>
           </div>
-          <Timeline sc={sc} t={t} onSeek={onSeek} />
-          <p dir="ltr" className="text-[11px] leading-snug text-muted-foreground">
+          <CameraWall sc={sc} t={t} videoRef={videoRef} onSeek={onSeek} fresh={fresh ?? null} onDismissFresh={onDismissFresh} />
+          <p dir="ltr" className="m-0 text-[11px] leading-snug text-muted-foreground">
             {sc.credit}
           </p>
         </CardContent>

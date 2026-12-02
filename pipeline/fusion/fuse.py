@@ -19,7 +19,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
-from pipeline.common import CASE, WORK, load, save, hms_to_s, s_to_hms, vision_dir  # noqa: E402
+from pipeline.common import CASE, ROOT, WORK, load, save, hms_to_s, s_to_hms, vision_dir  # noqa: E402
 
 # ------------------------------------------------------------------ text normalisation
 
@@ -539,7 +539,10 @@ def fuse():
         "asr": asr_meta,
         "vision": {"detector": site.cfg.get("vision", {}).get("model", "yolo26s.pt"), "tracker": "ByteTrack",
                    "zones": "foot-point in polygon, debounced", "anonymization": "face pixelation"},
-        "media": {"reel": "work/reel/reel.mp4", "radio": "work/audio/radio_mix.wav"},
+        "media": {"reel": "work/reel/reel.mp4", "radio": "work/audio/radio_mix.wav",
+                  "reel_clean": ("work/reel/reel_clean.mp4" if os.path.exists(os.path.join(WORK, "reel", "reel_clean.mp4")) else None)},
+        "wall": {"main_label_he": site.cfg.get("wall_label_he", {}).get(site.cfg["camera"]),
+                 "cameras": [w for w in site.cfg.get("wall", []) if os.path.exists(os.path.join(ROOT, w["video"]))]},
         "duration": tl["duration"], "segments": tl["segments"], "incidents": tl["incidents"], "zones": site.zones,
         "transcript": [{k: v for k, v in tx.items() if k != "words"} | {"words": tx["words"]} for tx in txs],
         "vision_events": vision, "occupancy": occupancy, "alerts": alerts, "kpis": kpis,
