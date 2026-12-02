@@ -1,0 +1,83 @@
+{
+  "video": "annotated.mp4",
+  "camera": "CAM-04",
+  "fps": 24.8,
+  "duration": 20.77,
+  "t_offset": 0,
+  "scenario_zero": "14:00:00",
+  "clock_start": "10:41:00",
+  "zone": {
+    "name": "מסלול מלגזות",
+    "label": "FORKLIFT LANE",
+    "polygon": [
+      [
+        1354,
+        560
+      ],
+      [
+        1533,
+        560
+      ],
+      [
+        1665,
+        1080
+      ],
+      [
+        1203,
+        1080
+      ]
+    ],
+    "frame": [
+      1920,
+      1080
+    ]
+  },
+  "vehicle": null,
+  "exposure_seconds": {},
+  "tracks_seen": 34,
+  "events": [
+    {
+      "event": "zone_entry",
+      "track": 75,
+      "video_t": 16.29,
+      "thumb": "thumbs/zone_entry_75_10-41-16.jpg",
+      "t": 16.29,
+      "clock": "10:41:16",
+      "zone": "מסלול מלגזות",
+      "clip": [
+        12.29,
+        20.77
+      ]
+    },
+    {
+      "event": "zone_exit",
+      "track": 75,
+      "video_t": 17.94,
+      "thumb": "thumbs/zone_exit_75_10-41-18.jpg",
+      "t": 17.94,
+      "clock": "10:41:18",
+      "zone": "מסלול מלגזות",
+      "clip": [
+        13.94,
+        20.77
+      ]
+    }
+  ],
+  "zone_occupancy": [
+    {
+      "video_t0": 0.0,
+      "video_t1": 16.61,
+      "people": 0
+    },
+    {
+      "video_t0": 16.61,
+      "video_t1": 18.27,
+      "people": 1
+    },
+    {
+      "video_t0": 18.27,
+      "video_t1": 20.77,
+      "people": 0
+    }
+  ]
+}

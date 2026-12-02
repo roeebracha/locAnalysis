@@ -1,0 +1,65 @@
+{
+  "video": "annotated.mp4",
+  "camera": "CAM-04",
+  "fps": 24.8,
+  "duration": 17.02,
+  "t_offset": 420,
+  "scenario_zero": "14:00:00",
+  "clock_start": "14:07:00",
+  "zone": {
+    "name": "מכבש 3",
+    "label": "PRESS 3",
+    "polygon": [
+      [
+        385,
+        462
+      ],
+      [
+        565,
+        462
+      ],
+      [
+        580,
+        552
+      ],
+      [
+        370,
+        552
+      ]
+    ],
+    "frame": [
+      1920,
+      1080
+    ]
+  },
+  "vehicle": null,
+  "exposure_seconds": {},
+  "tracks_seen": 21,
+  "events": [
+    {
+      "event": "zone_entry",
+      "track": 6,
+      "video_t": 1.69,
+      "thumb": "thumbs/zone_entry_6_14-07-02.jpg",
+      "t": 421.69,
+      "clock": "14:07:02",
+      "zone": "מכבש 3",
+      "clip": [
+        420,
+        429.69
+      ]
+    }
+  ],
+  "zone_occupancy": [
+    {
+      "video_t0": 0.0,
+      "video_t1": 2.02,
+      "people": 0
+    },
+    {
+      "video_t0": 2.02,
+      "video_t1": 17.02,
+      "people": 1
+    }
+  ]
+}

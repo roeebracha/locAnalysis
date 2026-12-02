@@ -1,0 +1,81 @@
+{
+  "note": "Basic plant radio. role: control (left channel) or field (right channel). anchor 'entry' = first zone entry the camera saw in that incident; anchor 'start' = first frame of the clip. offset_s may be negative and may start over the preceding title card.",
+  "lines": [
+    {
+      "id": "R1",
+      "incident": "INC-1",
+      "anchor": "entry",
+      "offset_s": -14.5,
+      "role": "control",
+      "speaker": "Control",
+      "addressee": "Mike",
+      "text": "Mike, close valve two-oh-five. Use the walkway."
+    },
+    {
+      "id": "R2",
+      "incident": "INC-1",
+      "anchor": "entry",
+      "offset_s": -10.0,
+      "role": "field",
+      "speaker": "Mike",
+      "text": "Copy."
+    },
+    {
+      "id": "R3",
+      "incident": "INC-1",
+      "anchor": "entry",
+      "offset_s": -7.0,
+      "role": "control",
+      "speaker": "Control",
+      "addressee": "Mike",
+      "text": "Mike, read back."
+    },
+    {
+      "id": "R4",
+      "incident": "INC-1",
+      "anchor": "entry",
+      "offset_s": -5.5,
+      "role": "field",
+      "speaker": "Mike",
+      "text": "Closing valve two-oh-five. On the walkway."
+    },
+    {
+      "id": "R5",
+      "incident": "INC-2",
+      "anchor": "start",
+      "offset_s": -2.6,
+      "role": "control",
+      "speaker": "Control",
+      "addressee": "Line two",
+      "text": "Line two, trial strokes on press three. Two on the press."
+    },
+    {
+      "id": "R6",
+      "incident": "INC-2",
+      "anchor": "start",
+      "offset_s": 2.4,
+      "role": "field",
+      "speaker": "Line two",
+      "text": "Trial strokes, two on press three."
+    },
+    {
+      "id": "R7",
+      "incident": "INC-2",
+      "anchor": "start",
+      "offset_s": 9.5,
+      "role": "control",
+      "speaker": "Control",
+      "addressee": "Line two",
+      "text": "Line two, stop press three. Camera shows one on the press."
+    },
+    {
+      "id": "R8",
+      "incident": "INC-2",
+      "anchor": "start",
+      "offset_s": 14.5,
+      "role": "field",
+      "speaker": "Line two",
+      "text": "Stopping press three."
+    }
+  ]
+}

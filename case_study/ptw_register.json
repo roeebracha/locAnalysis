@@ -1,0 +1,83 @@
+{
+  "site": "Press Hall B (illustrative site data)",
+  "date": "2026-12-01",
+  "note": "Simulated permit-to-work and isolation register. In a pilot this comes from the site's PTW system.",
+  "permits": [
+    {
+      "id": "PTW-0117",
+      "equipment": [
+        "PRESS 3"
+      ],
+      "work": "Die change",
+      "type": "Cold work with energy isolation",
+      "responsible": "Maintenance Team B",
+      "status_history": [
+        {
+          "status": "ACTIVE",
+          "at": "07:40:00"
+        },
+        {
+          "status": "CLOSED",
+          "at": "13:30:00",
+          "note": "Die change complete, isolation removed for trial strokes"
+        }
+      ],
+      "isolations": [
+        {
+          "id": "ISO-0117-1",
+          "device": "Press 3 main disconnect",
+          "applied": "07:45:00",
+          "removed": "13:28:00"
+        }
+      ],
+      "conditions": []
+    },
+    {
+      "id": "PTW-0119",
+      "equipment": [
+        "PRESS 3"
+      ],
+      "work": "Trial strokes after die change",
+      "type": "Live work, equipment in motion",
+      "responsible": "Maintenance Team B",
+      "status_history": [
+        {
+          "status": "ACTIVE",
+          "at": "13:40:00"
+        }
+      ],
+      "isolations": [],
+      "conditions": [
+        {
+          "rule": "SOP-2P",
+          "min_people": 2,
+          "text": "Two persons at the press during powered strokes: one at the controls, one standing by at the stop"
+        }
+      ]
+    },
+    {
+      "id": "PTW-0121",
+      "equipment": [
+        "CONVEYOR 2"
+      ],
+      "work": "Bearing replacement",
+      "type": "Cold work with energy isolation",
+      "responsible": "Maintenance Team A",
+      "status_history": [
+        {
+          "status": "ACTIVE",
+          "at": "12:30:00"
+        }
+      ],
+      "isolations": [
+        {
+          "id": "ISO-0121-1",
+          "device": "Conveyor 2 local isolator",
+          "applied": "12:35:00",
+          "removed": null
+        }
+      ],
+      "conditions": []
+    }
+  ]
+}

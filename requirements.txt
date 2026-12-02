@@ -1,0 +1,19 @@
+# vision (people detection + tracking). Ultralytics is AGPL-3.0: fine for a demo; for a product,
+# swap to an Apache-2.0 detector (e.g. RF-DETR) or buy the Ultralytics enterprise licence.
+ultralytics>=8.4
+opencv-python
+numpy
+pillow
+python-bidi
+
+# audio: radio channel effects + speech recognition (runs locally; model weights download once)
+scipy
+faster-whisper>=1.1
+
+# server: API + grounded chat/report through a local Ollama model
+fastapi
+uvicorn
+httpx
+
+# tests
+pytest
