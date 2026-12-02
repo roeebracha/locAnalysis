@@ -38,7 +38,7 @@ brew install ffmpeg node ollama            # once
 ollama pull qwen3:8b                       # local LLM for chat and report (any Ollama model works)
 make setup                                 # Python + web dependencies
 make demo                                  # voices -> radio track -> ASR -> fusion -> reel -> web -> serve
-open http://localhost:8000
+open http://localhost:8010
 ```
 
 `make demo` uses the vision outputs already in `work/vision/`. To re-run detection on the clips:

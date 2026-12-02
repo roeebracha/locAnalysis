@@ -2,7 +2,7 @@
 """
 LocAnalysis demo server (runs on-prem, no cloud calls).
 
-  uvicorn app:app --app-dir server --port 8000        then open http://localhost:8000
+  uvicorn app:app --app-dir server --port 8010        then open http://localhost:8010
 
   GET  /api/scenario      fused scenario (alerts, transcript, camera events, permits, procedures)
   GET  /api/health        is the local LLM up?
